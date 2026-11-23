@@ -1,7 +1,14 @@
 from abc import ABC, abstractmethod
+from contracts.raw_track_contract import RawTrackContract
+from contracts.transform_track_contract import TransformTrackContract
+from typing import Optional
 
 
 class BaseTransform(ABC):
     @abstractmethod
-    def transform(self, data: dict):
+    def transform(
+        self, 
+        raw_track_data: Optional[RawTrackContract], 
+        transform_context: Optional[TransformTrackContract]
+    ) -> TransformTrackContract:
         pass

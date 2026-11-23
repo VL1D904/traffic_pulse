@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
+from contracts.raw_track_contract import RawTrackContract
 import os
 import aiokafka
-import asyncio
 import json
 
 
@@ -27,7 +27,9 @@ class Consumer:
         try:
             async for message in self.consumer:
                 data = json.loads(message.value.decode('utf-8'))
-                yield data
+                track_data = data.get('payload')
+                raw_contract = RawTrackContract(**track_data)
+                yield raw_contract
         except (json.JSONDecodeError, UnicodeDecodeError) as ex:
             print(f"Ошибка десериализации: {ex}")
         finally:
