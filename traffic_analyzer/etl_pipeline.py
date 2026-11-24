@@ -1,12 +1,21 @@
 from extract.consumer import Consumer
 from transform.transforms_manager import TransformsManager
+from transform.create_track_transform import CreateTrackTransform
+from transform.calculate_metrics_transform import CalculateMetricsTransform
+from transform.save_track_state_transform import SaveTrackStateTransform
 import asyncio
 
 
 class ETLPipeline:
     def __init__(self):
         self.extract_consumer = Consumer()
-        self.transform_managers = TransformsManager()
+        self.transform_managers = TransformsManager(
+            [
+                CreateTrackTransform(),
+                CalculateMetricsTransform(),
+                SaveTrackStateTransform()
+            ]
+        )
 
     async def process(self):
         try:
@@ -14,7 +23,7 @@ class ETLPipeline:
             async for raw_track_contract in self.extract_consumer.listening():
                 self.transform_managers.transform(raw_track_contract)
         finally:
-            self.extract_consumer.stop()
+            await self.extract_consumer.stop()
 
 async def main():
     pipeline = ETLPipeline()

@@ -9,26 +9,26 @@ class TransformTrackContract(BaseModel):
     class_id: int
     track_id: int
 
-    current_time: Optional[float]
-    current_x_norm: Optional[float]
-    current_y_norm: Optional[float]
-    previous_x_norm: Optional[float]
-    previous_y_norm: Optional[float]
-    previous_time: Optional[float]
+    current_time: Optional[float] = None
+    current_x_norm: Optional[float] = None
+    current_y_norm: Optional[float] = None
+    previous_x_norm: Optional[float] = None
+    previous_y_norm: Optional[float] = None
+    previous_time: Optional[float] = None
 
-    current_speed_norm: Optional[float]
-    max_speed_norm: Optional[float]
-    min_speed_norm: Optional[float]
-    avg_speed_norm: Optional[float]
-    speed_variance: Optional[float]
-    total_distance: Optional[float]
-    total_time: Optional[float]
-    direction_rad: Optional[float]
+    current_speed_norm: Optional[float] = None
+    max_speed_norm: Optional[float] = None
+    min_speed_norm: Optional[float] = None
+    avg_speed_norm: Optional[float] = None
+    speed_variance: Optional[float] = None
+    total_distance: Optional[float] = 0.0
+    total_time: Optional[float] = None
+    direction_rad: Optional[float] = None
 
-    entry_x_norm: Optional[float]
-    entry_y_norm: Optional[float]
-    trajectory_points: Optional[List[TrajectoryPointsContract]]
+    entry_x_norm: Optional[float] = None
+    entry_y_norm: Optional[float] = None
+    trajectory_points: List[TrajectoryPointsContract] = []
 
-    detection_counts: int
-    missed_count: int
+    detection_counts: int = 1
+    missed_count: int = 0
 

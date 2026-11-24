@@ -8,7 +8,7 @@ class BaseTransform(ABC):
     @abstractmethod
     def transform(
         self, 
-        raw_track_data: Optional[RawTrackContract], 
-        transform_context: Optional[TransformTrackContract]
+        raw_track_data: Optional[RawTrackContract] = None, 
+        transform_context: Optional[TransformTrackContract] = None
     ) -> TransformTrackContract:
         pass

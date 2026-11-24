@@ -26,10 +26,13 @@ class Consumer:
     async def listening(self):
         try:
             async for message in self.consumer:
-                data = json.loads(message.value.decode('utf-8'))
-                track_data = data.get('payload')
-                raw_contract = RawTrackContract(**track_data)
-                yield raw_contract
+                try:
+                    data = json.loads(message.value.decode('utf-8'))
+                    track_data = data.get('payload')
+                    raw_contract = RawTrackContract(**track_data)
+                    yield raw_contract
+                except Exception as ex:
+                    print(f"Ошибка обработки сообщения {ex}")
         except (json.JSONDecodeError, UnicodeDecodeError) as ex:
             print(f"Ошибка десериализации: {ex}")
         finally:
