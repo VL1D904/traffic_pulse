@@ -46,7 +46,7 @@ class CalculateMetricsTransform(BaseTransform):
         delta_time = context.current_time - context.previous_time
         current_speed_norm = distance / delta_time if delta_time != 0 else 0.0
         context.current_speed_norm = current_speed_norm
-        # context.total_distance += distance
+        context.total_distance += distance
         return context
 
     def calc_trajectory_point(self, context: TransformTrackContract) -> TransformTrackContract:

@@ -1,22 +1,18 @@
 from dotenv import load_dotenv
+from repositories.base_repository import BaseRepository
 from contracts.transform_track_contract import TransformTrackContract
-import redis
 import os
 
 
 load_dotenv()
 
 
-class TrackStateRepository:
+class TrackStateRepository(BaseRepository):
     def __init__(self):
-        self.client = redis.Redis(
-            host=os.getenv("REDIS_HOST"),
-            port=os.getenv("REDIS_PORT"),
-            password=os.getenv("REDIS_PASSWORD"),
-            decode_responses=True
-        )
+        super().__init__()
         self.channel = os.getenv("REDIS_TRACK_STATE_CHANNEL")
         self.track_ttl = 60 * 30
+        
 
     def set_track_state(self, track_key: str, track_contract: TransformTrackContract) -> None:
         self.client.setex(

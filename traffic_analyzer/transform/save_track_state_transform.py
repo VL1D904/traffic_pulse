@@ -1,5 +1,5 @@
 from transform.base_transform import BaseTransform
-from handlers.track_state_repository import TrackStateRepository
+from repositories.track_state_repository import TrackStateRepository
 from contracts.raw_track_contract import RawTrackContract
 from contracts.transform_track_contract import TransformTrackContract
 
