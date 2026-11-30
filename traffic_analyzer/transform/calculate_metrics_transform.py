@@ -2,7 +2,7 @@ from transform.base_transform import BaseTransform
 from contracts.raw_track_contract import RawTrackContract
 from contracts.transform_track_contract import TransformTrackContract
 from contracts.trajectory_points_contract import TrajectoryPointsContract
-from typing import Optional
+import math
 
 
 class CalculateMetricsTransform(BaseTransform):
@@ -35,7 +35,9 @@ class CalculateMetricsTransform(BaseTransform):
         return context
 
     def calc_norm_speed(self, context: TransformTrackContract) -> TransformTrackContract:
-        if not all([context.previous_time, context.previous_x_norm, context.previous_y_norm]):
+        if context.previous_time is None or \
+            context.previous_x_norm is None or \
+            context.previous_y_norm is None:
             return context
 
         distance = (
@@ -50,7 +52,10 @@ class CalculateMetricsTransform(BaseTransform):
         return context
 
     def calc_trajectory_point(self, context: TransformTrackContract) -> TransformTrackContract:
-        if not all([context.current_x_norm, context.current_y_norm, context.current_speed_norm, context.current_time]):
+        if context.current_x_norm is None or\
+            context.current_y_norm is None or\
+            context.current_speed_norm is None or\
+            context.current_time is None:
             return context
         
         trajectory_point = TrajectoryPointsContract(
@@ -62,6 +67,53 @@ class CalculateMetricsTransform(BaseTransform):
         context.trajectory_points.append(trajectory_point)
         return context
 
+    def update_max_speed(self, transform_context: TransformTrackContract) -> TransformTrackContract:
+        if transform_context.current_speed_norm is not None and \
+            transform_context.current_speed_norm > transform_context.max_speed_norm:
+            transform_context.max_speed_norm = transform_context.current_speed_norm
+        return transform_context
+
+    def update_min_speed(self, transform_context: TransformTrackContract) -> TransformTrackContract:
+            if transform_context.current_speed_norm is not None and \
+                (
+                    transform_context.min_speed_norm is None or\
+                    transform_context.current_speed_norm < transform_context.min_speed_norm
+                ):
+                transform_context.min_speed_norm = transform_context.current_speed_norm
+            return transform_context
+
+    def update_avg_speed(self, transform_context: TransformTrackContract) -> TransformTrackContract:
+        speed_count = transform_context.detection_counts - 1
+        if transform_context.current_speed_norm is not None:
+            new_avg = (
+                transform_context.avg_speed_norm * (speed_count - 1)
+                + transform_context.current_speed_norm
+            ) / transform_context.detection_counts
+            transform_context.avg_speed_norm = new_avg
+        return transform_context
+
+    def update_total_time(self, transform_context: TransformTrackContract) -> TransformTrackContract:
+        if transform_context.current_time is not None and transform_context.previous_time is not None:
+            transform_context.total_time += transform_context.current_time - transform_context.previous_time
+        return transform_context
+
+    def calc_direction_rad(self, transform_context: TransformTrackContract) -> TransformTrackContract:
+        if (
+            transform_context.previous_x_norm is None
+            or transform_context.previous_y_norm is None
+            or transform_context.current_y_norm is None
+            or transform_context.current_x_norm is None
+        ):
+            return transform_context
+
+        dx = transform_context.current_x_norm - transform_context.previous_x_norm
+        dy = transform_context.current_y_norm - transform_context.previous_y_norm
+
+        if dx == 0.0 and dy == 0.0:
+            return transform_context
+
+        transform_context.direction_rad = math.atan2(dy, dx)
+        return transform_context
 
     def transform(self, raw_track_data: RawTrackContract, transform_context: TransformTrackContract) -> TransformTrackContract:
         print(transform_context)
@@ -70,4 +122,9 @@ class CalculateMetricsTransform(BaseTransform):
         transform_context = self.update_time(transform_context, raw_track_data)
         transform_context = self.calc_norm_speed(transform_context)
         transform_context = self.calc_trajectory_point(transform_context)
+        transform_context = self.update_max_speed(transform_context)
+        transform_context = self.update_min_speed(transform_context)
+        transform_context = self.update_total_time(transform_context)
+        transform_context = self.update_total_time(transform_context)
+        transform_context = self.calc_direction_rad(transform_context)
         return transform_context

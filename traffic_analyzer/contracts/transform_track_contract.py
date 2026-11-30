@@ -16,13 +16,12 @@ class TransformTrackContract(BaseModel):
     previous_y_norm: Optional[float] = None
     previous_time: Optional[float] = None
 
-    current_speed_norm: Optional[float] = None
-    max_speed_norm: Optional[float] = None
+    current_speed_norm: float = 0.0
+    max_speed_norm: float = 0.0
     min_speed_norm: Optional[float] = None
-    avg_speed_norm: Optional[float] = None
-    speed_variance: Optional[float] = None
-    total_distance: Optional[float] = 0.0
-    total_time: Optional[float] = None
+    avg_speed_norm: float = 0.0
+    total_distance: float = 0.0
+    total_time: float = 0.0
     direction_rad: Optional[float] = None
 
     entry_x_norm: Optional[float] = None
