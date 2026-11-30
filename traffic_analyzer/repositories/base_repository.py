@@ -9,7 +9,7 @@ load_dotenv()
 
 class BaseRepository(ABC):
     def __init__(self):
-        self.client = redis.Redis(
+        self.client: redis.Redis = redis.Redis(
             host=os.getenv("REDIS_HOST"),
             port=os.getenv("REDIS_PORT"),
             password=os.getenv("REDIS_PASSWORD"),
