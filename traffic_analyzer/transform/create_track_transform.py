@@ -1,7 +1,7 @@
 from transform.base_transform import BaseTransform
 from contracts.transform_track_contract import TransformTrackContract
 from contracts.raw_track_contract import RawTrackContract
-from handlers.track_state_repository import TrackStateRepository
+from repositories.track_state_repository import TrackStateRepository
 from typing import Optional
 
 
@@ -10,8 +10,7 @@ class CreateTrackTransform(BaseTransform):
         self.track_state_repository: TrackStateRepository = TrackStateRepository()
 
     def create_track(self, raw_track_data: RawTrackContract) -> TransformTrackContract:
-        track_key = f"track:{raw_track_data.track_id}:{raw_track_data.video_id}:{raw_track_data.session_id}"
-        track_contract = self.track_state_repository.get_track_state(track_key)
+        track_contract = self.track_state_repository.get_track_state(raw_track_data)
 
         if track_contract is None:
             track_contract = TransformTrackContract(
