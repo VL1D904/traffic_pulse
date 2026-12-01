@@ -23,9 +23,7 @@ create table if not exists tracks (
 	avg_speed_norm float not null default 0,
 	max_speed_norm float not null default 0,
 	min_speed_norm float not null default 0,
-	speed_variance float,
 
-	avg_confidence float not null,
 	primary key(id, first_seen),
 	check (
 		last_seen >= first_seen
@@ -45,8 +43,6 @@ create table if not exists tracks (
 		avg_speed_norm >= 0 and
 		max_speed_norm >= 0 and
 		min_speed_norm >= 0 and
-		(speed_variance is null or speed_variance >= 0) and
-		avg_confidence between 0 and 1
 	)
 ) partition by range(first_seen);
 

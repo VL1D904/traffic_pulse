@@ -9,6 +9,8 @@ class TransformTrackContract(BaseModel):
     class_id: int
     track_id: int
 
+    first_seen: Optional[float] = None
+    last_seen: Optional[float] = None
     current_time: Optional[float] = None
     current_x_norm: Optional[float] = None
     current_y_norm: Optional[float] = None
@@ -26,6 +28,8 @@ class TransformTrackContract(BaseModel):
 
     entry_x_norm: Optional[float] = None
     entry_y_norm: Optional[float] = None
+    exit_x_norm: Optional[float] = None
+    exit_y_norm: Optional[float] = None
     trajectory_points: List[TrajectoryPointsContract] = []
 
     detection_counts: int = 1

@@ -27,11 +27,16 @@ class CalculateMetricsTransform(BaseTransform):
         context.previous_y_norm = context.current_y_norm
         context.current_x_norm = current_x_norm
         context.current_y_norm = current_y_norm
+        context.exit_x_norm = context.current_x_norm
+        context.exit_y_norm = context.current_y_norm
         return context
 
     def update_time(self, context: TransformTrackContract, raw: RawTrackContract) -> TransformTrackContract:
+        if context.first_seen is None:
+            context.first_seen = raw.detection_time
         context.previous_time = context.current_time
         context.current_time = raw.detection_time
+        context.last_seen = context.current_time
         return context
 
     def calc_norm_speed(self, context: TransformTrackContract) -> TransformTrackContract:
