@@ -121,7 +121,6 @@ class CalculateMetricsTransform(BaseTransform):
         return transform_context
 
     def transform(self, raw_track_data: RawTrackContract, transform_context: TransformTrackContract) -> TransformTrackContract:
-        print(transform_context)
         transform_context = self.update_frame_counts(transform_context)
         transform_context = self.calc_norm_coords(transform_context, raw_track_data)
         transform_context = self.update_time(transform_context, raw_track_data)
@@ -129,7 +128,6 @@ class CalculateMetricsTransform(BaseTransform):
         transform_context = self.calc_trajectory_point(transform_context)
         transform_context = self.update_max_speed(transform_context)
         transform_context = self.update_min_speed(transform_context)
-        transform_context = self.update_total_time(transform_context)
         transform_context = self.update_total_time(transform_context)
         transform_context = self.calc_direction_rad(transform_context)
         return transform_context

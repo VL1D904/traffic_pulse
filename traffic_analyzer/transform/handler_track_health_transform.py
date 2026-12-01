@@ -41,5 +41,6 @@ class HandlerTrackHealthTransform(BaseTransform):
         is_new_frame = self.frame_tracks_repository.check_is_new_frame(raw_track_data)
         if is_new_frame:
             expired_tracks = self.handle_tracks_health(raw_track_data.video_id)
+            self.frame_tracks_repository.delete_tracks_frame_history(raw_track_data.video_id)
         self.frame_tracks_repository.add_track(raw_track_data)
         return expired_tracks

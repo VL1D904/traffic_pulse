@@ -47,7 +47,7 @@ class TrackStateRepository(BaseRepository):
             return []
         raw_tracks = self.client.mget(keys)
         tracks = [
-            TransformTrackContract(**track)
+            TransformTrackContract.model_validate_json(track)
             for track in raw_tracks
             if track is not None
         ]

@@ -27,7 +27,7 @@ class ETLPipeline:
             await self.database_sink.connect()
             async for raw_track_contract in self.extract_consumer.listening():
                 expired_tracks = self.transform_managers.transform(raw_track_contract)
-                self.database_sink.load(expired_tracks)
+                await self.database_sink.load(expired_tracks)
         finally:
             await self.extract_consumer.stop()
             await self.database_sink.close()
