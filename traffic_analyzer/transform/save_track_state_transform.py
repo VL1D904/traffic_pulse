@@ -9,5 +9,5 @@ class SaveTrackStateTransform(BaseTransform):
         self.track_state_repository: TrackStateRepository = TrackStateRepository()
 
     def transform(self, raw_track_data: RawTrackContract, transform_context: TransformTrackContract) -> TransformTrackContract:
-        self.track_state_repository.set_track_state(raw_track_data, transform_context)
+        self.track_state_repository.set_track_state(transform_context)
         return transform_context

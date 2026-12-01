@@ -20,7 +20,7 @@ class FrameTracksRepository(BaseRepository):
 
         pipe = self.client.pipeline()
         pipe.hset(meta_key, "frame_count", track_data.frame_count)
-        pipe.rpush(tracks_key, track_data.track_id)
+        pipe.rpush(tracks_key, track_data.model_dump_json())
         pipe.expire(meta_key, self.frame_ttl)
         pipe.expire(tracks_key, self.frame_ttl)
         pipe.execute()
@@ -32,7 +32,7 @@ class FrameTracksRepository(BaseRepository):
             return False
         return int(frame_count) != track_data.frame_count
 
-    def extract_all_tracks(self, video_id: int) -> List[int]:
+    def extract_all_tracks(self, video_id: int) -> List[RawTrackContract]:
         meta_key = f"video:{video_id}:meta"
         tracks_key = f"video:{video_id}:tracks"
 

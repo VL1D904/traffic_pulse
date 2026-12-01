@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from contracts.raw_track_contract import RawTrackContract
 from contracts.transform_track_contract import TransformTrackContract
-from typing import Optional
+from typing import Optional, List, Union
 
 
 class BaseTransform(ABC):
@@ -10,5 +10,5 @@ class BaseTransform(ABC):
         self, 
         raw_track_data: Optional[RawTrackContract] = None, 
         transform_context: Optional[TransformTrackContract] = None
-    ) -> TransformTrackContract:
+    ) -> Union[TransformTrackContract| List[TransformTrackContract]]:
         pass
