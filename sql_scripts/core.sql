@@ -23,6 +23,7 @@ create table if not exists tracks (
 	avg_speed_norm float not null default 0,
 	max_speed_norm float not null default 0,
 	min_speed_norm float not null default 0,
+	sum_speed_norm float not null default 0,
 
 	primary key(id, first_seen),
 	check (
