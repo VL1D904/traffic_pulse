@@ -3,8 +3,9 @@ from transform.transforms_manager import TransformsManager
 from transform.create_track_transform import CreateTrackTransform
 from transform.calculate_metrics_transform import CalculateMetricsTransform
 from transform.save_track_state_transform import SaveTrackStateTransform
-from transform.handler_track_health_transform import HandlerTrackHealthTransform
+from load.load_manager import LoadManager
 from load.database_sink import DatabaseSink
+from load.handler_track_load import HandlerTrackLoad
 import asyncio
 
 
@@ -17,24 +18,36 @@ class ETLPipeline:
                 CalculateMetricsTransform(),
                 SaveTrackStateTransform()
             ],
-            HandlerTrackHealthTransform()
         )
-        self.database_sink = DatabaseSink()
+        self.load_manager = LoadManager(
+            DatabaseSink(),
+            HandlerTrackLoad()
+        )
+        self.sleep_time = 60
 
-    async def process(self):
+    async def load_data(self) -> None:
+        await self.load_manager.start()
         try:
-            await self.extract_consumer.start()
-            await self.database_sink.connect()
+            while True:
+                await asyncio.sleep(self.sleep_time)
+                await self.load_manager.load_data()
+        finally:
+            await self.load_manager.stop()                
+
+    async def extract_and_transform_data(self) -> None:
+        await self.extract_consumer.start()
+        try:
             async for raw_track_contract in self.extract_consumer.listening():
-                expired_tracks = self.transform_managers.transform(raw_track_contract)
-                await self.database_sink.load(expired_tracks)
+                self.transform_managers.transform(raw_track_contract)
         finally:
             await self.extract_consumer.stop()
-            await self.database_sink.close()
 
-async def main():
+async def main() -> None:
     pipeline = ETLPipeline()
-    await pipeline.process()
+    await asyncio.gather(
+        pipeline.extract_and_transform_data(),
+        pipeline.load_data()
+    )
         
 
 

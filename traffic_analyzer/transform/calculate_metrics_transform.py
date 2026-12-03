@@ -37,6 +37,7 @@ class CalculateMetricsTransform(BaseTransform):
         context.previous_time = context.current_time
         context.current_time = raw.detection_time
         context.last_seen = context.current_time
+        context.last_update_time = context.current_time
         return context
 
     def calc_norm_speed(self, context: TransformTrackContract) -> TransformTrackContract:
@@ -53,6 +54,7 @@ class CalculateMetricsTransform(BaseTransform):
         delta_time = context.current_time - context.previous_time
         current_speed_norm = distance / delta_time if delta_time != 0 else 0.0
         context.current_speed_norm = current_speed_norm
+        context.sum_speed_norm += context.current_speed_norm
         context.total_distance += distance
         return context
 
@@ -129,5 +131,6 @@ class CalculateMetricsTransform(BaseTransform):
         transform_context = self.update_max_speed(transform_context)
         transform_context = self.update_min_speed(transform_context)
         transform_context = self.update_total_time(transform_context)
+        transform_context = self.update_avg_speed(transform_context)
         transform_context = self.calc_direction_rad(transform_context)
         return transform_context

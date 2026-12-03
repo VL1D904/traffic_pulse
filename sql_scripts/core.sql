@@ -1,8 +1,6 @@
 set search_path = core;
 
-
 create table if not exists tracks (
-	id bigserial,
 	track_id bigint not null,
 	class_id int not null,
 	video_id int not null,
@@ -25,7 +23,7 @@ create table if not exists tracks (
 	min_speed_norm float not null default 0,
 	sum_speed_norm float not null default 0,
 
-	primary key(id, first_seen),
+	primary key(video_id, session_id, track_id, first_seen),
 	check (
 		last_seen >= first_seen
 	),
@@ -43,7 +41,7 @@ create table if not exists tracks (
 	check (
 		avg_speed_norm >= 0 and
 		max_speed_norm >= 0 and
-		min_speed_norm >= 0 and
+		min_speed_norm >= 0
 	)
 ) partition by range(first_seen);
 
@@ -88,5 +86,3 @@ select partman.create_parent(
 	p_automatic_maintenance := 'on',
 	p_jobmon := true
 );
-
-create table if not exists speed_event

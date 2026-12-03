@@ -10,5 +10,5 @@ class BaseTransform(ABC):
         self, 
         raw_track_data: Optional[RawTrackContract] = None, 
         transform_context: Optional[TransformTrackContract] = None
-    ) -> Union[TransformTrackContract| List[TransformTrackContract]]:
+    ) -> TransformTrackContract:
         pass

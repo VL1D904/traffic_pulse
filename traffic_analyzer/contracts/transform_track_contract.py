@@ -25,6 +25,8 @@ class TransformTrackContract(BaseModel):
     total_distance: float = 0.0
     total_time: float = 0.0
     direction_rad: Optional[float] = None
+    sum_speed_norm: float = 0.0
+    last_update_time: Optional[float] = None
 
     entry_x_norm: Optional[float] = None
     entry_y_norm: Optional[float] = None

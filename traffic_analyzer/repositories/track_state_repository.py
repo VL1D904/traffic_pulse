@@ -19,8 +19,8 @@ class TrackStateRepository(BaseRepository):
         track_key = f"track:{track_data.track_id}:{track_data.video_id}"
         return track_key
 
-    def get_track_key_pattern(self, video_id: int) -> str:
-        track_key = f"track:*:{video_id}"
+    def get_track_key_pattern(self) -> str:
+        track_key = f"track:*:*"
         return track_key
 
     def set_track_state(self, track_contract: TransformTrackContract) -> None:
@@ -39,8 +39,8 @@ class TrackStateRepository(BaseRepository):
         track_contract = TransformTrackContract.model_validate_json(track_state)
         return track_contract
 
-    def get_all_tracks_video(self, video_id: int) -> List[TransformTrackContract]:
-        key_pattern = self.get_track_key_pattern(video_id)
+    def get_all_tracks(self) -> List[TransformTrackContract]:
+        key_pattern = self.get_track_key_pattern()
         keys = list(self.client.scan_iter(key_pattern))
 
         if not keys:
