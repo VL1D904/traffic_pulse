@@ -27,16 +27,6 @@ class DatabaseSink():
     async def close(self):
         await self.connection.close()
 
-    @staticmethod
-    def to_naive_utc(ts: Optional[float]) -> datetime:
-        if ts is None:
-            return datetime.now(timezone.utc).replace(tzinfo=None)
-
-        if ts > 1e11:
-            ts = ts / 1000.0
-
-        return datetime.fromtimestamp(ts, tz=timezone.utc).replace(tzinfo=None)
-
     async def insert_tracks(self, tracks: List[TransformTrackContract]) -> None:
         if not tracks:
             return
@@ -53,7 +43,7 @@ class DatabaseSink():
                 avg_speed_norm, max_speed_norm, min_speed_norm, sum_speed_norm
             ) values (
                 $1, $2, $3, $4,
-                $5, $6, $7, $8,
+                to_timestamp($5), to_timestamp($6), $7, $8,
                 $9, $10, $11, $12,
                 $13, $14,
                 $15, $16, $17, $18
@@ -81,8 +71,8 @@ class DatabaseSink():
                 t.class_id,
                 t.video_id,
                 uuid.UUID(t.session_id),
-                self.to_naive_utc(t.first_seen),
-                self.to_naive_utc(t.last_seen),
+                t.first_seen / 1000,
+                t.last_seen / 1000,
                 t.total_time / 1000,
                 t.detection_counts,
                 t.entry_x_norm if t.entry_x_norm is not None else 0.0,
@@ -115,7 +105,7 @@ class DatabaseSink():
                 trajectory_points, point_count
             )
             values (
-                $1, $2, $3, $4,
+                $1, $2, $3, to_timestamp($4),
                 $5, $6
             )
             on conflict (session_id, track_id, first_seen) do update set
@@ -129,7 +119,7 @@ class DatabaseSink():
                 t.track_id,
                 uuid.UUID(t.session_id),
                 t.video_id,
-                self.to_naive_utc(t.first_seen),
+                t.first_seen / 1000,
                 json.dumps([p.model_dump(mode='json') for p in t.trajectory_points]),
                 len(t.trajectory_points)
             )

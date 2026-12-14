@@ -121,4 +121,3 @@ select partman.create_parent(
 	p_automatic_maintenance := 'on',
 	p_jobmon := true
 );
-
